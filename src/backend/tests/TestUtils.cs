@@ -49,6 +49,18 @@ internal static class TestUtils
         Assert.True(JsonNode.DeepEquals(e, a), $"JSON 语义不相等\nexpected={e?.ToJsonString()}\nactual={a?.ToJsonString()}");
     }
 
+    /// <summary>仓库根（含 src/sidecar/sidecar/__main__.py 的目录）。</summary>
+    public static string RepoRoot()
+    {
+        var dir = AppContext.BaseDirectory;
+        for (var i = 0; i < 10 && !string.IsNullOrEmpty(dir); i++)
+        {
+            if (File.Exists(Path.Combine(dir, "src", "sidecar", "sidecar", "__main__.py"))) return dir;
+            dir = Path.GetDirectoryName(dir);
+        }
+        throw new DirectoryNotFoundException("找不到仓库根（src/sidecar/sidecar/__main__.py）");
+    }
+
     /// <summary>创建临时目录，并在测试结束时（可选）清理。</summary>
     public static string NewTempDir(string prefix)
     {

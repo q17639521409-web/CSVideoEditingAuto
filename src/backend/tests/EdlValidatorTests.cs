@@ -175,19 +175,21 @@ public class EdlValidatorTests
     }
 
     [Fact]
-    public void V12_m1_limits()
+    public void V12_overlays_not_supported_yet_and_m2_allows_demo_and_beats()
     {
+        // M2：demo 源与 audio.beats 已放开
         var e1 = Fixture();
-        e1 = e1 with { Sources = [.. e1.Sources, new Source("s-demo0001", "demo", "D:/x.dem")] };
-        AssertRule(Validate(e1), "V12", "sources[2].type");
+        e1 = e1 with
+        {
+            Sources = [.. e1.Sources, new Source("s-demo0001", "demo", "D:/x.dem") { Tickrate = 64 }],
+            Audio = e1.Audio with { Beats = [100, 200] }
+        };
+        Assert.Empty(Validate(e1));
 
+        // overlays 仍属 M3，当前阶段必须为空
         var e2 = Fixture();
         e2 = e2 with { Overlays = [new Overlay("rain", "c-cccc3333", 0.5)] };
         AssertRule(Validate(e2), "V12", "overlays");
-
-        var e3 = Fixture();
-        e3 = e3 with { Audio = e3.Audio with { Beats = [100, 200] } };
-        AssertRule(Validate(e3), "V12", "audio.beats");
     }
 
     [Fact]

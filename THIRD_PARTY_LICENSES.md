@@ -28,12 +28,34 @@
 | xunit.runner.visualstudio | 2.8.2 | Apache-2.0 | https://github.com/xunit/visualstudio.xunit |
 | Microsoft.NET.Test.Sdk | 17.12.0 | MIT | https://github.com/microsoft/vstest |
 
-## M2 规划引入（尚未引入，引入时再核对协议）
+## Python 边车运行期依赖（M2-01 引入，src/sidecar/.venv，由后端懒启动）
+
+| 名称 | 版本 | 协议 | 链接 | 用途 |
+|---|---|---|---|---|
+| FastAPI | 0.170.1 | MIT | https://github.com/fastapi/fastapi | 边车 HTTP 服务 |
+| Uvicorn | 0.58.0 | BSD-3-Clause | https://github.com/encode/uvicorn | ASGI 服务器（127.0.0.1） |
+| Starlette | 1.11.2 | BSD-3-Clause | https://github.com/encode/starlette | FastAPI 底层 |
+| Pydantic | 2.14.4 | MIT | https://github.com/pydantic/pydantic | 请求体校验 |
+| demoparser2 | 0.42.2 | MIT | https://github.com/LaihoE/demoparser | CS2 demo 解析（对应 Rust 内核 demoparser2） |
+| librosa | 1.1.0 | ISC | https://github.com/librosa/librosa | 音乐节拍/起音检测 |
+| NumPy | 2.5.5 | BSD-3-Clause | https://github.com/numpy/numpy | 数值计算（librosa 依赖） |
+| SciPy | 1.18.1 | BSD-3-Clause | https://github.com/scipy/scipy | 信号处理（librosa 依赖） |
+| soundfile | 0.14.0 | BSD-3-Clause | https://github.com/bastibe/python-soundfile | 音频读写（librosa 依赖） |
+| soxr | 1.2.0 | LGPL-2.1 | https://github.com/dofuuz/python-soxr | 重采样（librosa 依赖，动态链接 libsoxr） |
+| numba | 0.68.1 | BSD-2-Clause | https://github.com/numba/numba | JIT（librosa 依赖） |
+| llvmlite | 0.50.0 | BSD-2-Clause | https://github.com/numba/llvmlite | numba 依赖 |
+| scikit-learn | 1.10.0 | BSD-3-Clause | https://github.com/scikit-learn/scikit-learn | librosa 依赖 |
+| pandas | 3.1.2 | BSD-3-Clause | https://github.com/pandas-dev/pandas | demoparser2 返回表 |
+| polars | 2.2.0 | MIT | https://github.com/pola-rs/polars | demoparser2 依赖 |
+| pyarrow | 27.0.0 | Apache-2.0 | https://github.com/apache/arrow | demoparser2 依赖 |
+| anyio | 4.16.0 | MIT | https://github.com/agronholm/anyio | Starlette 依赖 |
+
+其余传递依赖（pydantic-core MPL-2.0、joblib BSD-3、pooch BSD-3、lazy_loader BSD-3、click BSD-3、h11 MIT、watchfiles MIT、requests Apache-2.0 等）以 `src/sidecar/requirements.txt` 实装环境为准，均随 pip 安装并保留各自许可声明；打包分发（PyInstaller onedir）前需再逐项复核。
+
+## M2 后续规划引入（尚未引入，引入时再核对协议）
 
 | 名称 | 协议（待复核） | 用途 |
 |---|---|---|
-| demoparser2 | MIT | CS2 demo 解析（击杀事件/玩家信息） |
-| librosa | ISC | 音乐节拍检测（Python 边车） |
 | HLAE（仅用户本机录制工具，不随软件分发） | — | 引擎内真慢放录制 |
 
 注：Node.js（v22，MIT）、npm 等工具链不随产物分发，不列入随附清单。

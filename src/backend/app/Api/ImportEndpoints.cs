@@ -18,6 +18,8 @@ public static class ImportEndpoints
             store.RequireMeta(id);
             if (string.IsNullOrWhiteSpace(req?.Path)) throw ApiException.BadRequest("path 不能为空");
             var srcPath = req.Path;
+            if (Path.GetExtension(srcPath).Equals(".demo", StringComparison.OrdinalIgnoreCase))
+                throw ApiException.BadRequest("CS2 demo 请通过 POST /api/demos/parse 导入");
 
             var probe = await ff.ProbeAsync(srcPath, ct);
 

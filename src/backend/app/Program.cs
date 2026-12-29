@@ -6,6 +6,7 @@ using CsVideoEditing.Events;
 using CsVideoEditing.Jobs;
 using CsVideoEditing.Media;
 using CsVideoEditing.Projects;
+using CsVideoEditing.Sidecar;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -21,6 +22,7 @@ builder.Services.AddSingleton<FfmpegRunner>();
 builder.Services.AddSingleton<FfmpegRuntime>();
 builder.Services.AddSingleton<JobQueue>();
 builder.Services.AddSingleton<RenderJob>();
+builder.Services.AddSingleton<SidecarRuntime>();
 builder.Services.AddHostedService(sp => sp.GetRequiredService<JobQueue>());
 builder.Services.ConfigureHttpJsonOptions(o =>
 {
@@ -42,6 +44,11 @@ app.MapEventEndpoints();
 app.MapMediaEndpoints();
 app.MapFileEndpoints();
 app.MapImportEndpoints();
+app.MapDemoEndpoints();
+
+// 退出时回收自己拉起的边车进程（只按记录的 PID）
+var sidecarRuntime = app.Services.GetRequiredService<SidecarRuntime>();
+app.Lifetime.ApplicationStopping.Register(() => sidecarRuntime.Shutdown());
 
 app.Run();
 

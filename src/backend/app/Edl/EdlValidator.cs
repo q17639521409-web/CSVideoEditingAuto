@@ -294,16 +294,9 @@ public static class EdlValidator
                 errors.Add(new ValidationError("output.fps", "V11", "fps 必须为 30 或 60"));
         }
 
-        // ---------- V12 M1 限制 ----------
-        for (var i = 0; i < sources.Count; i++)
-        {
-            if (sources[i].Type != "mp4")
-                errors.Add(new ValidationError($"sources[{i}].type", "V12", "M1 仅支持 mp4 源"));
-        }
+        // ---------- V12 阶段限制（M2：允许 demo 源与 audio.beats；overlays 仍属 M3） ----------
         if (edl.Overlays is { Count: > 0 })
-            errors.Add(new ValidationError("overlays", "V12", "M1 阶段 overlays 必须为空"));
-        if (audio.Beats is { Count: > 0 })
-            errors.Add(new ValidationError("audio.beats", "V12", "M1 阶段 audio.beats 必须为空"));
+            errors.Add(new ValidationError("overlays", "V12", "当前阶段 overlays 必须为空"));
 
         return errors;
     }
