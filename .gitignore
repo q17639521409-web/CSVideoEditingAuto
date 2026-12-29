@@ -1,0 +1,19 @@
+# 构建产物
+bin/
+obj/
+dist/
+node_modules/
+
+# 运行时数据与第三方二进制
+data/
+third_party/
+
+# 测试用媒体素材（本地存放，不入库）
+src/backend/tests/assets/
+src/backend/tests/bin/
+src/backend/tests/obj/
+
+*.user
+.vs/
+.idea/
+*.log
