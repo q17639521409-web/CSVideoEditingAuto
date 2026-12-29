@@ -3,6 +3,8 @@ using System.Text.Json.Serialization;
 using CsVideoEditing;
 using CsVideoEditing.Api;
 using CsVideoEditing.Events;
+using CsVideoEditing.Jobs;
+using CsVideoEditing.Media;
 using CsVideoEditing.Projects;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -15,6 +17,10 @@ builder.Services.AddSingleton(options);
 builder.Services.AddSingleton(paths);
 builder.Services.AddSingleton<ProjectStore>();
 builder.Services.AddSingleton<SseHub>();
+builder.Services.AddSingleton<FfmpegRunner>();
+builder.Services.AddSingleton<FfmpegRuntime>();
+builder.Services.AddSingleton<JobQueue>();
+builder.Services.AddHostedService(sp => sp.GetRequiredService<JobQueue>());
 builder.Services.ConfigureHttpJsonOptions(o =>
 {
     o.SerializerOptions.PropertyNamingPolicy = JsonNamingPolicy.CamelCase;
@@ -30,6 +36,11 @@ app.UseErrorEnvelope();
 app.MapHealthEndpoints();
 app.MapProjectEndpoints();
 app.MapEdlEndpoints();
+app.MapJobEndpoints();
+app.MapEventEndpoints();
+app.MapMediaEndpoints();
+app.MapFileEndpoints();
+app.MapImportEndpoints();
 
 app.Run();
 
