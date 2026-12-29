@@ -18,6 +18,7 @@ public class JobContext
     public required string ProjectId { get; init; }
     public required Action<double> ReportProgress { get; init; }
     public required Action<string> AddArtifact { get; init; }
+    public required Action<string> AddWarning { get; init; }
 }
 
 /// <summary>串行任务队列（proxy / render），状态经 SSE 推送（02-API契约 2.13/2.14）。</summary>
@@ -34,6 +35,7 @@ public class JobQueue : BackgroundService
     {
         public required JobInfo Info;
         public Func<JobContext, CancellationToken, Task>? Work;
+        public List<string> Warnings = [];
         public DateTime LastProgressPublishUtc;
         public readonly object Lock = new();
     }
@@ -123,6 +125,10 @@ public class JobQueue : BackgroundService
             AddArtifact = a =>
             {
                 lock (rec.Lock) rec.Info = rec.Info with { Artifacts = [.. rec.Info.Artifacts, a] };
+            },
+            AddWarning = w =>
+            {
+                lock (rec.Lock) rec.Warnings.Add(w);
             }
         };
 
@@ -131,7 +137,8 @@ public class JobQueue : BackgroundService
             if (rec.Work is not null) await rec.Work(ctx, ct).ConfigureAwait(false);
             lock (rec.Lock)
             {
-                rec.Info = rec.Info with { State = "succeeded", Progress = 1, FinishedAt = DateTimeOffset.Now.ToString("yyyy-MM-ddTHH:mm:ss.fffzzz") };
+                var warn = rec.Warnings.Count > 0 ? "警告: " + string.Join("; ", rec.Warnings) : null;
+                rec.Info = rec.Info with { State = "succeeded", Progress = 1, Error = warn, FinishedAt = DateTimeOffset.Now.ToString("yyyy-MM-ddTHH:mm:ss.fffzzz") };
             }
             _logger.LogInformation("任务 {JobId} ({Type}) 成功", rec.Info.Id, rec.Info.Type);
         }
@@ -142,9 +149,19 @@ public class JobQueue : BackgroundService
         catch (Exception ex)
         {
             _logger.LogError(ex, "任务 {JobId} ({Type}) 失败", rec.Info.Id, rec.Info.Type);
-            lock (rec.Lock) rec.Info = rec.Info with { State = "failed", Error = ex.Message, FinishedAt = DateTimeOffset.Now.ToString("yyyy-MM-ddTHH:mm:ss.fffzzz") };
+            lock (rec.Lock)
+            {
+                var msg = rec.Warnings.Count > 0 ? ex.Message + "（" + string.Join("; ", rec.Warnings) + "）" : ex.Message;
+                rec.Info = rec.Info with { State = "failed", Error = msg, FinishedAt = DateTimeOffset.Now.ToString("yyyy-MM-ddTHH:mm:ss.fffzzz") };
+            }
         }
         Publish(rec);
+    }
+
+    /// <summary>入渲染队列（串行执行，同时只跑 1 个任务）。</summary>
+    public string EnqueueRender(string projectId, string preset, RenderJob renderJob)
+    {
+        return Enqueue(projectId, "render", renderJob.CreateWork(projectId, preset));
     }
 
     // ---------------- 代理任务（04 §2） ----------------

@@ -20,6 +20,7 @@ builder.Services.AddSingleton<SseHub>();
 builder.Services.AddSingleton<FfmpegRunner>();
 builder.Services.AddSingleton<FfmpegRuntime>();
 builder.Services.AddSingleton<JobQueue>();
+builder.Services.AddSingleton<RenderJob>();
 builder.Services.AddHostedService(sp => sp.GetRequiredService<JobQueue>());
 builder.Services.ConfigureHttpJsonOptions(o =>
 {
