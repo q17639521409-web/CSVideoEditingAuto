@@ -34,7 +34,8 @@ public class FfmpegRuntime
         try
         {
             if (_initialized) return;
-            await InitAsync(ct).ConfigureAwait(false);
+            // 初始化是进程级共享状态，不受单个请求取消影响（否则一次超时的 /api/health 会把编码器缓存置空）
+            await InitAsync(CancellationToken.None).ConfigureAwait(false);
             _initialized = true;
         }
         finally
@@ -67,7 +68,8 @@ public class FfmpegRuntime
             if (!listed) continue;
             try
             {
-                var trial = await _runner.RunAsync(FfmpegPath, FfmpegArgs.TrialEncoder(enc), null, ct).ConfigureAwait(false);
+                using var trialCts = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+                var trial = await _runner.RunAsync(FfmpegPath, FfmpegArgs.TrialEncoder(enc), null, trialCts.Token).ConfigureAwait(false);
                 if (trial.ExitCode == 0) _encoders.Add(enc);
             }
             catch (Exception ex)

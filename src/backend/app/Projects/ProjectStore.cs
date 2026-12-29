@@ -58,15 +58,26 @@ public class ProjectStore
 
     public ProjectMeta? GetMeta(string id)
     {
-        var dir = Dir(id);
-        var path = MetaPath(dir);
-        if (!File.Exists(path)) return null;
-        return JsonSerializer.Deserialize<ProjectMeta>(File.ReadAllText(path), EdlJson.Options);
+        lock (_lock)
+        {
+            var dir = Dir(id);
+            var path = MetaPath(dir);
+            if (!File.Exists(path)) return null;
+            return JsonSerializer.Deserialize<ProjectMeta>(File.ReadAllText(path), EdlJson.Options);
+        }
     }
 
     public ProjectMeta RequireMeta(string id) => GetMeta(id) ?? throw ApiException.ProjectNotFound(id);
 
     public List<ProjectSummary> List()
+    {
+        lock (_lock)
+        {
+            return ListUnlocked();
+        }
+    }
+
+    private List<ProjectSummary> ListUnlocked()
     {
         if (!Directory.Exists(_paths.ProjectsRoot)) return [];
         var result = new List<ProjectSummary>();
@@ -97,11 +108,14 @@ public class ProjectStore
 
     public EdlDoc ReadEdl(string id, int? version = null)
     {
-        var meta = RequireMeta(id);
-        var v = version ?? meta.CurrentVersion;
-        var path = EdlPath(Dir(id), v);
-        if (!File.Exists(path)) throw ApiException.BadRequest($"EDL 版本不存在: v{v}");
-        return EdlJson.Deserialize<EdlDoc>(File.ReadAllText(path));
+        lock (_lock)
+        {
+            var meta = RequireMeta(id);
+            var v = version ?? meta.CurrentVersion;
+            var path = EdlPath(Dir(id), v);
+            if (!File.Exists(path)) throw ApiException.BadRequest($"EDL 版本不存在: v{v}");
+            return EdlJson.Deserialize<EdlDoc>(File.ReadAllText(path));
+        }
     }
 
     /// <summary>校验并保存新版本（version 自增，保留最近 50 个版本）。</summary>
@@ -134,17 +148,20 @@ public class ProjectStore
 
     public List<VersionInfo> ListVersions(string id)
     {
-        RequireMeta(id);
-        var dir = EdlDir(Dir(id));
-        var list = new List<VersionInfo>();
-        if (!Directory.Exists(dir)) return list;
-        foreach (var f in Directory.GetFiles(dir, "v*.json"))
+        lock (_lock)
         {
-            var name = Path.GetFileNameWithoutExtension(f); // v0004
-            if (name.Length < 2 || !int.TryParse(name[1..], out var v)) continue;
-            list.Add(new VersionInfo(v, File.GetLastWriteTime(f).ToString("yyyy-MM-ddTHH:mm:ss.fffzzz")));
+            RequireMeta(id);
+            var dir = EdlDir(Dir(id));
+            var list = new List<VersionInfo>();
+            if (!Directory.Exists(dir)) return list;
+            foreach (var f in Directory.GetFiles(dir, "v*.json"))
+            {
+                var name = Path.GetFileNameWithoutExtension(f); // v0004
+                if (name.Length < 2 || !int.TryParse(name[1..], out var v)) continue;
+                list.Add(new VersionInfo(v, File.GetLastWriteTime(f).ToString("yyyy-MM-ddTHH:mm:ss.fffzzz")));
+            }
+            return list.OrderByDescending(x => x.Version).ToList();
         }
-        return list.OrderByDescending(x => x.Version).ToList();
     }
 
     public ProjectMeta RestoreVersion(string id, int version)
