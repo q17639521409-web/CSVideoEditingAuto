@@ -1,0 +1,40 @@
+{
+  "version": 3,
+  "output": { "width": 1920, "height": 1080, "fps": 60 },
+  "sources": [
+    { "id": "s-aaaa1111", "type": "mp4", "path": "D:/clips/a.mp4",
+      "durationMs": 10000, "width": 1920, "height": 1080, "fps": 60,
+      "proxyPath": "proxy/s-aaaa1111.mp4" },
+    { "id": "s-bbbb2222", "type": "mp4", "path": "D:/clips/b.mp4",
+      "durationMs": 8000, "width": 1920, "height": 1080, "fps": 60,
+      "proxyPath": "proxy/s-bbbb2222.mp4" }
+  ],
+  "clips": [
+    { "id": "c-cccc3333", "sourceId": "s-aaaa1111", "order": 0,
+      "msStart": 1000, "msEnd": 7000, "pov": null,
+      "speedSegments": [
+        { "msRange": [1000, 3000], "rate": 1.0 },
+        { "msRange": [3000, 4000], "rate": 0.25 },
+        { "msRange": [4000, 7000], "rate": 1.0 }
+      ],
+      "killEvents": [ { "id": "k-dddd4444", "ms": 3500, "label": "击杀" } ],
+      "media": { "status": "ready", "mediaPath": "D:/clips/a.mp4",
+                 "proxyPath": "proxy/s-aaaa1111.mp4", "audioPath": null,
+                 "recordedEdlVersion": null } },
+    { "id": "c-eeee5555", "sourceId": "s-bbbb2222", "order": 1,
+      "msStart": 0, "msEnd": 6000, "pov": null,
+      "speedSegments": [ { "msRange": [0, 6000], "rate": 1.0 } ],
+      "killEvents": [],
+      "media": { "status": "ready", "mediaPath": "D:/clips/b.mp4",
+                 "proxyPath": "proxy/s-bbbb2222.mp4", "audioPath": null,
+                 "recordedEdlVersion": null } }
+  ],
+  "transitions": [
+    { "betweenClipIds": ["c-cccc3333", "c-eeee5555"], "type": "fade", "durationMs": 400 }
+  ],
+  "audio": { "musicPath": "audio/bgm.mp3", "musicOffsetMs": 500, "beats": [],
+             "gameVolume": 0.3, "musicVolume": 0.9, "ducking": true },
+  "overlays": [],
+  "meta": { "name": "示例工程", "createdAt": "2026-12-29T12:00:00+08:00",
+            "updatedAt": "2026-12-29T12:00:00+08:00" }
+}
