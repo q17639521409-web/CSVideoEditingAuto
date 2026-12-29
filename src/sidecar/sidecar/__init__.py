@@ -1,0 +1,1 @@
+"""CSVideoEditingAuto Python 边车（契约见 docs/spec/07-M2边车契约.md）。"""

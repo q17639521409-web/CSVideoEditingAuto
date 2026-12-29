@@ -1,0 +1,15 @@
+[project]
+name = "csve-sidecar"
+version = "0.1.0"
+description = "CSVideoEditingAuto sidecar: CS2 demo parsing and music beat detection over local HTTP"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.32",
+    "demoparser2>=0.30",
+    "librosa>=0.10",
+    "numpy>=1.26",
+]
+
+[tool.uv]
+package = false

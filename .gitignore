@@ -17,3 +17,11 @@ src/backend/tests/obj/
 .vs/
 .idea/
 *.log
+
+# Python 边车
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+build/
+*.egg-info/
